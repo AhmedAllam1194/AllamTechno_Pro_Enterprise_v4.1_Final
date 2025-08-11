@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AllamTechno – إسناد الطلبات</title>
+<link rel="icon" href="../assets/logo.png"/>
+<link rel="stylesheet" href="../assets/style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">import {applyThemeFromSettings} from '../assets/app.js'; applyThemeFromSettings();</script>
+</head><body>
+<div class="appShell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logoSmall" src="../assets/logo.png" alt="logo"/>
+      <div class="t1">AllamTechno</div>
+      <div class="t2">نظام إدارة شركة توصيل</div>
+    </div>
+    <nav class="nav"><a class="" href="index.html">الرئيسية</a><a class="" href="orders.html">الطلبات</a><a class="active" href="assign.html">إسناد الطلبات</a><a class="" href="drivers.html">السائقون</a><a class="" href="vehicles.html">المركبات والصيانة</a><a class="" href="companies.html">الشركات</a><a class="" href="accounting.html">المحاسبة</a><a class="" href="reports.html">التقارير</a><a class="" href="settings.html">إعدادات المطوّر</a></nav>
+  </aside>
+  <main style="padding:16px">
+    <div class="header"><div class="left"><span class="pill">القائمة</span><h2 style="margin:0">إسناد الطلبات</h2></div>
+      <div class="badge" id="welcome"></div></div>
+    
+<div class="grid">
+  <div class="card" style="padding:12px">
+    <div class="tableTools">
+      <input id="restaurant" class="input" placeholder="ابحث باسم الشركة/المطعم"/>
+      <select id="driver"></select>
+      <button id="doAssign" class="btn pri">إسناد الآن</button>
+    </div>
+    <div id="target" class="badge">لا يوجد طلب محدد</div>
+  </div>
+  <div class="card" style="padding:12px">
+    <div style="font-weight:800;margin-bottom:6px">خريطة تمركز</div>
+    <div id="map"></div>
+  </div>
+</div>
+<script type="module">
+import {{db,save,applyThemeFromSettings}} from '../assets/app.js'; applyThemeFromSettings();
+const d=db();
+const sel=document.getElementById('driver');
+d.drivers.forEach(dr=>{{ const o=document.createElement('option'); o.value=dr.name;o.textContent=dr.name+' ('+dr.status+')'; sel.appendChild(o); }});
+const hash=location.hash.replace('#',''); const order=d.orders.find(x=>x.id==hash);
+document.getElementById('target').textContent = order?('طلب #'+order.id+' – '+order.customer):'لا يوجد طلب محدد (يمكن الذهاب من صفحة الطلبات)';
+document.getElementById('doAssign').onclick=()=>{
+  if(!order) return alert('من فضلك اختر طلب من صفحة الطلبات');
+  order.driver=sel.value; order.status='running'; save(d);
+  alert('تم الإسناد للسائق: '+sel.value); location.href='orders.html';
+};
+const map=L.map('map').setView([29.36,47.97],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+d.orders.forEach(o=>{{L.marker([o.lat,o.lng]).addTo(map).bindPopup('طلب #'+o.id+' – '+o.status);}});
+</script>
+
+  </main>
+</div>
+<script>
+if(!sessionStorage.getItem('user')) location.href='../index.html';
+document.getElementById('welcome').innerText='مرحبًا '+sessionStorage.getItem('user');
+</script>
+</body></html>

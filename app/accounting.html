@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AllamTechno – المحاسبة</title>
+<link rel="icon" href="../assets/logo.png"/>
+<link rel="stylesheet" href="../assets/style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">import {applyThemeFromSettings} from '../assets/app.js'; applyThemeFromSettings();</script>
+</head><body>
+<div class="appShell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logoSmall" src="../assets/logo.png" alt="logo"/>
+      <div class="t1">AllamTechno</div>
+      <div class="t2">نظام إدارة شركة توصيل</div>
+    </div>
+    <nav class="nav"><a class="" href="index.html">الرئيسية</a><a class="" href="orders.html">الطلبات</a><a class="" href="assign.html">إسناد الطلبات</a><a class="" href="drivers.html">السائقون</a><a class="" href="vehicles.html">المركبات والصيانة</a><a class="" href="companies.html">الشركات</a><a class="active" href="accounting.html">المحاسبة</a><a class="" href="reports.html">التقارير</a><a class="" href="settings.html">إعدادات المطوّر</a></nav>
+  </aside>
+  <main style="padding:16px">
+    <div class="header"><div class="left"><span class="pill">القائمة</span><h2 style="margin:0">المحاسبة</h2></div>
+      <div class="badge" id="welcome"></div></div>
+    
+<div class="tableTools">
+  <input type="date" id="from" class="input" style="max-width:200px"/>
+  <input type="date" id="to" class="input" style="max-width:200px"/>
+  <button id="calc" class="btn pri">حساب</button>
+  <button id="csv" class="btn">تصدير CSV</button>
+</div>
+<table class="tbl" id="tbl"><thead><tr><th>التاريخ</th><th>رقم الطلب</th><th>الشركة</th><th>السائق</th><th>السعر (د.ك)</th></tr></thead><tbody></tbody></table>
+<div class="card" style="padding:12px;margin-top:8px">
+  <b>ملخص:</b> <span id="sum">0</span> د.ك — <span id="cnt">0</span> طلب
+</div>
+<script type="module">
+import {{db,applyThemeFromSettings}} from '../assets/app.js'; applyThemeFromSettings();
+const tb=document.querySelector('#tbl tbody'); const sum=document.getElementById('sum'); const cnt=document.getElementById('cnt');
+const from=document.getElementById('from'); const to=document.getElementById('to');
+function within(dateStr){ const d=new Date(dateStr.replace(' ','T'));
+  if(from.value && d<new Date(from.value)) return false;
+  if(to.value && d>new Date(to.value+'T23:59:59')) return false;
+  return true;
+}
+function render(){ const d=db(); const rows=d.orders.filter(o=>o.status==='delivered' && within(o.created));
+  tb.innerHTML=rows.map(o=>`<tr><td>${{o.created.slice(0,10)}}</td><td>${{o.id}}</td><td>${{o.company}}</td><td>${{o.driver}}</td><td>${{o.price.toFixed(2)}}</td></tr>`).join('');
+  sum.textContent=rows.reduce((s,o)=>s+o.price,0).toFixed(2); cnt.textContent=rows.length;
+}
+render(); document.getElementById('calc').onclick=render;
+document.getElementById('csv').onclick=()=>{ const rows=[...tb.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent).join(','));
+  const header='date,id,company,driver,price'; const csv=[header].concat(rows).join('\n'); const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='accounting.csv'; a.click(); };
+</script>
+
+  </main>
+</div>
+<script>
+if(!sessionStorage.getItem('user')) location.href='../index.html';
+document.getElementById('welcome').innerText='مرحبًا '+sessionStorage.getItem('user');
+</script>
+</body></html>

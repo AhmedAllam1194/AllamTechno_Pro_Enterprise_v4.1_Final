@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AllamTechno – تسجيل الدخول</title>
+<link rel="icon" href="assets/logo.png"/>
+<link rel="stylesheet" href="assets/style.css"/>
+<script type="module">
+import {applyThemeFromSettings} from './assets/app.js';
+applyThemeFromSettings();
+</script>
+</head><body>
+<div class="loginWrap">
+  <div class="loginCard card">
+    <div class="hd">
+      <img class="logo" src="assets/logo.png" alt="AllamTechno"/>
+      <h2 style="margin:10px 0 6px 0">AllamTechno</h2>
+      <div style="font-weight:800">نظام إدارة شركة توصيل احترافي</div>
+      <div class="sep"></div>
+      <div style="color:#475569">برمجة: المهندس أحمد علام</div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <label>اسم المستخدم<input id="u" class="input" placeholder="اسم المستخدم"/></label>
+      <label>كلمة المرور<input id="p" type="password" class="input" placeholder="•••••••"/></label>
+      <button class="btn pri" id="loginBtn">دخول</button>
+    </div>
+  </div>
+</div>
+<div id="splash" class="splash" style="display:none">
+  <div class="box card">
+    <img class="logo" src="assets/logo.png" alt="logo"/>
+    <h2 style="margin:10px 0 6px 0">AllamTechno</h2>
+    <div style="font-weight:800">مرحبًا بك، جار التحميل…</div>
+    <div class="themeGrad" style="margin-top:12px"></div>
+  </div>
+</div>
+<script type="module">
+import {applyThemeFromSettings} from './assets/app.js';
+applyThemeFromSettings();
+const users={"Ahmedallam":"5781829","Admin":"102030405060"};
+document.getElementById('loginBtn').onclick=()=>{
+  const u=document.getElementById('u').value.trim();
+  const p=document.getElementById('p').value.trim();
+  if(users[u] && users[u]===p){
+    sessionStorage.setItem('user',u);
+    document.getElementById('splash').style.display='grid';
+    setTimeout(()=>location.href='app/index.html',3000);
+  } else alert('بيانات الدخول غير صحيحة');
+};
+</script></body></html>

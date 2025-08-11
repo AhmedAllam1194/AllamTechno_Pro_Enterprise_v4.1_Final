@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AllamTechno – الطلبات</title>
+<link rel="icon" href="../assets/logo.png"/>
+<link rel="stylesheet" href="../assets/style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">import {applyThemeFromSettings} from '../assets/app.js'; applyThemeFromSettings();</script>
+</head><body>
+<div class="appShell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logoSmall" src="../assets/logo.png" alt="logo"/>
+      <div class="t1">AllamTechno</div>
+      <div class="t2">نظام إدارة شركة توصيل</div>
+    </div>
+    <nav class="nav"><a class="" href="index.html">الرئيسية</a><a class="active" href="orders.html">الطلبات</a><a class="" href="assign.html">إسناد الطلبات</a><a class="" href="drivers.html">السائقون</a><a class="" href="vehicles.html">المركبات والصيانة</a><a class="" href="companies.html">الشركات</a><a class="" href="accounting.html">المحاسبة</a><a class="" href="reports.html">التقارير</a><a class="" href="settings.html">إعدادات المطوّر</a></nav>
+  </aside>
+  <main style="padding:16px">
+    <div class="header"><div class="left"><span class="pill">القائمة</span><h2 style="margin:0">الطلبات</h2></div>
+      <div class="badge" id="welcome"></div></div>
+    
+<div class="tableTools">
+  <input id="q" class="input" placeholder="ابحث برقم الطلب / الشركة / السائق"/>
+  <select id="st">
+    <option value="">كل الحالات</option>
+    <option value="pending">معلّق</option>
+    <option value="running">قيد التنفيذ</option>
+    <option value="delivered">تم التسليم</option>
+  </select>
+  <button id="add" class="btn pri">إضافة طلب</button>
+  <button id="export" class="btn">تصدير CSV</button>
+</div>
+<table class="tbl" id="tbl">
+  <thead><tr>
+    <th>#</th><th>الشركة</th><th>العميل</th><th>السعر</th><th>الحالة</th><th>السائق</th><th>تحكم</th>
+  </tr></thead>
+  <tbody></tbody>
+</table>
+<script type="module">
+import {{db,save,applyThemeFromSettings}} from '../assets/app.js'; applyThemeFromSettings();
+const tBody=document.querySelector('#tbl tbody'); const input=document.getElementById('q'); const st=document.getElementById('st');
+function render(){
+  const d=db(); let rows=d.orders.slice();
+  const q=input.value.trim(); if(q) rows=rows.filter(o=>[o.id,o.company,o.driver].join(' ').includes(q));
+  const f=st.value; if(f) rows=rows.filter(o=>o.status===f);
+  tBody.innerHTML = rows.map(o=>`
+   <tr>
+    <td>${{o.id}}</td><td>${{o.company}}</td><td>${{o.customer}}</td>
+    <td>${{o.price.toFixed(2)}} د.ك</td>
+    <td><span class="badge">${{o.status}}</span></td>
+    <td>${{o.driver}}</td>
+    <td>
+      <button class="btn ghost" data-act="status" data-id="${{o.id}}">تغيير الحالة</button>
+      <button class="btn" data-act="assign" data-id="${{o.id}}">إسناد</button>
+      <button class="btn" data-act="del" data-id="${{o.id}}">حذف</button>
+    </td>
+   </tr>`).join('');
+}
+render(); input.oninput=render; st.onchange=render;
+document.getElementById('add').onclick=()=>{
+  const d=db(); const id=(d.orders.reduce((m,x)=>Math.max(m,x.id),1000)+1);
+  d.orders.push({id, company:'شركة جديدة', customer:'عميل', price:1.0, status:'pending', driver:'—', created:new Date().toISOString().slice(0,16).replace('T',' '), delivered:'', lat:29.36, lng:47.96});
+  save(d); render();
+};
+document.getElementById('export').onclick=()=>{
+  const d=db().orders; const csv=['id,company,customer,price,status,driver,created,delivered'];
+  d.forEach(o=>csv.push([o.id,o.company,o.customer,o.price,o.status,o.driver,o.created,o.delivered].join(',')));
+  const blob=new Blob([csv.join('\n')],{{type:'text/csv'}}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='orders.csv'; a.click();
+};
+tBody.onclick=(e)=>{
+  const btn=e.target.closest('button'); if(!btn) return;
+  const id=+btn.dataset.id; const d=db(); const o=d.orders.find(x=>x.id===id);
+  if(btn.dataset.act==='del'){ d.orders=d.orders.filter(x=>x.id!==id); save(d); render(); return; }
+  if(btn.dataset.act==='status'){ o.status=o.status==='pending'?'running':(o.status==='running'?'delivered':'pending'); save(d); render(); return; }
+  if(btn.dataset.act==='assign'){ location.href='assign.html#'+id; return; }
+};
+</script>
+
+  </main>
+</div>
+<script>
+if(!sessionStorage.getItem('user')) location.href='../index.html';
+document.getElementById('welcome').innerText='مرحبًا '+sessionStorage.getItem('user');
+</script>
+</body></html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AllamTechno – التقارير</title>
+<link rel="icon" href="../assets/logo.png"/>
+<link rel="stylesheet" href="../assets/style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">import {applyThemeFromSettings} from '../assets/app.js'; applyThemeFromSettings();</script>
+</head><body>
+<div class="appShell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logoSmall" src="../assets/logo.png" alt="logo"/>
+      <div class="t1">AllamTechno</div>
+      <div class="t2">نظام إدارة شركة توصيل</div>
+    </div>
+    <nav class="nav"><a class="" href="index.html">الرئيسية</a><a class="" href="orders.html">الطلبات</a><a class="" href="assign.html">إسناد الطلبات</a><a class="" href="drivers.html">السائقون</a><a class="" href="vehicles.html">المركبات والصيانة</a><a class="" href="companies.html">الشركات</a><a class="" href="accounting.html">المحاسبة</a><a class="active" href="reports.html">التقارير</a><a class="" href="settings.html">إعدادات المطوّر</a></nav>
+  </aside>
+  <main style="padding:16px">
+    <div class="header"><div class="left"><span class="pill">القائمة</span><h2 style="margin:0">التقارير</h2></div>
+      <div class="badge" id="welcome"></div></div>
+    
+<div class="grid">
+  <div class="card" style="padding:12px"><div style="font-weight:800;margin-bottom:8px">تقرير اليوم</div><canvas id="c1" height="200"></canvas></div>
+  <div class="card" style="padding:12px"><div style="font-weight:800;margin-bottom:8px">تقرير فترة</div><canvas id="c2" height="200"></canvas></div>
+</div>
+<script type="module">
+import {{db,applyThemeFromSettings}} from '../assets/app.js'; applyThemeFromSettings();
+const d=db();
+const byStatus=(st)=>d.orders.filter(o=>o.status===st).length;
+const ctx1=document.getElementById('c1'); new Chart(ctx1,{type:'doughnut',data:{labels:['تم','قيد','معلّق'],datasets:[{data:[byStatus('delivered'),byStatus('running'),byStatus('pending')]}]},options:{plugins:{legend:{position:'bottom'}}}});
+const ctx2=document.getElementById('c2'); new Chart(ctx2,{type:'line',data:{labels:['أ','ب','ج','د','هـ'],datasets:[{label:'الطلبات',data:[3,5,2,6,4]}]}});
+</script>
+
+  </main>
+</div>
+<script>
+if(!sessionStorage.getItem('user')) location.href='../index.html';
+document.getElementById('welcome').innerText='مرحبًا '+sessionStorage.getItem('user');
+</script>
+</body></html>

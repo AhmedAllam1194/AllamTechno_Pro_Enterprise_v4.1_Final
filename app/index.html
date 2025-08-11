@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AllamTechno – الرئيسية</title>
+<link rel="icon" href="../assets/logo.png"/>
+<link rel="stylesheet" href="../assets/style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">import {applyThemeFromSettings} from '../assets/app.js'; applyThemeFromSettings();</script>
+</head><body>
+<div class="appShell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logoSmall" src="../assets/logo.png" alt="logo"/>
+      <div class="t1">AllamTechno</div>
+      <div class="t2">نظام إدارة شركة توصيل</div>
+    </div>
+    <nav class="nav"><a class="active" href="index.html">الرئيسية</a><a class="" href="orders.html">الطلبات</a><a class="" href="assign.html">إسناد الطلبات</a><a class="" href="drivers.html">السائقون</a><a class="" href="vehicles.html">المركبات والصيانة</a><a class="" href="companies.html">الشركات</a><a class="" href="accounting.html">المحاسبة</a><a class="" href="reports.html">التقارير</a><a class="" href="settings.html">إعدادات المطوّر</a></nav>
+  </aside>
+  <main style="padding:16px">
+    <div class="header"><div class="left"><span class="pill">القائمة</span><h2 style="margin:0">الرئيسية</h2></div>
+      <div class="badge" id="welcome"></div></div>
+    
+<div class="kpis" id="kpis"></div>
+<div class="sep"></div>
+<div class="grid grid-2">
+  <div class="card" style="padding:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">الخريطة المباشرة</div>
+      <div class="badge">Leaflet</div>
+    </div>
+    <div id="map" style="margin-top:8px"></div>
+  </div>
+  <div class="card" style="padding:12px">
+    <div style="font-weight:800;margin-bottom:8px">مخطط الحالة (شبه 3D)</div>
+    <canvas id="chart" height="260"></canvas>
+    <div class="sep"></div>
+    <div class="grid">
+      <a class="btn" href="reports.html#today">تقرير اليوم</a>
+      <a class="btn" href="reports.html#range">تقرير من/إلى</a>
+      <a class="btn" href="reports.html#drivers">أداء السائقين</a>
+      <a class="btn" href="reports.html#contracts">التعاقدات</a>
+    </div>
+  </div>
+</div>
+<script type="module">
+import {{db,kpis,applyThemeFromSettings}} from '../assets/app.js';
+applyThemeFromSettings();
+const d=db(); const k=kpis();
+const KPIS=[
+  {{t:'إجمالي الطلبات', v:k.total, cls:'info'}}, {{t:'تم التسليم', v:k.delivered, cls:'ok'}},
+  {{t:'قيد التنفيذ', v:k.running, cls:'warn'}}, {{t:'معلّق', v:k.pending, cls:'danger'}},
+  {{t:'أرباح اليوم (د.ك)', v:k.revenue.toFixed(2), cls:'info'}},
+  {{t:'أفضل سائق / شركات نشطة', v:`${{k.topName}} / ${{k.activeCompanies}}`, cls:'info'}}
+];
+document.getElementById('kpis').innerHTML = KPIS.map(x=>`
+  <div class="card kpi ${{x.cls}}">
+    <div class="ic">★</div>
+    <div class="txt"><div class="t">${{x.t}}</div><div class="v">${{x.v}}</div></div>
+  </div>`).join('');
+
+const map=L.map('map').setView([29.36,47.97],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+d.orders.forEach(o=>{const color=o.status==='delivered'?'#10b981':(o.status==='running'?'#f59e0b':'#ef4444');
+  const icon=L.divIcon({className:'',html:`<div style="width:14px;height:14px;border-radius:50%;background:${{color}};border:2px solid white;box-shadow:0 0 0 3px rgba(0,0,0,.15)"></div>`});
+  L.marker([o.lat,o.lng],{{icon}}).addTo(map).bindPopup('طلب #'+o.id+' – '+o.status);
+});
+const ctx=document.getElementById('chart');
+const grad=ctx.getContext('2d').createLinearGradient(0,0,0,260);
+grad.addColorStop(0,'#7a5bff'); grad.addColorStop(1,'#5b8cff');
+new Chart(ctx,{{type:'bar',data:{{labels:['تم','قيد','معلّق'],datasets:[{{label:'عدد',data:[k.delivered,k.running,k.pending],backgroundColor:grad,borderRadius:10,borderSkipped:false}}]}},options:{{plugins:{{legend:{{display:false}}}},scales:{{x:{{grid:{{display:false}}}},y:{{grid:{{color:'rgba(0,0,0,.06)'}}}}}}}});
+</script>
+
+  </main>
+</div>
+<script>
+if(!sessionStorage.getItem('user')) location.href='../index.html';
+document.getElementById('welcome').innerText='مرحبًا '+sessionStorage.getItem('user');
+</script>
+</body></html>
